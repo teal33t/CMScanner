@@ -41,10 +41,8 @@ def check_exposure(client: HttpClient, target: Target) -> list[Finding]:
         body = resp.text
         if must_contain and not any(token.lower() in body.lower() for token in must_contain):
             # Avoid treating generic soft-404 HTML as a hit.
-            if (
-                resp.content_length < 40
-                or ("<html" in body[:200].lower()
-                and path not in {"/xmlrpc.php"})
+            if resp.content_length < 40 or (
+                "<html" in body[:200].lower() and path not in {"/xmlrpc.php"}
             ):
                 continue
             if path != "/xmlrpc.php":
