@@ -26,7 +26,7 @@ class SignatureStore:
     def load_default(cls) -> SignatureStore:
         data: dict[tuple[CMS, str], list[str]] = {}
         for key, filename in _FILES.items():
-            data[key] = _read_jsonl(filename)
+            data[key] = list(_read_jsonl(filename))
         return cls(data)
 
     def names(self, cms: CMS, kind: str, *, full: bool = False) -> list[str]:

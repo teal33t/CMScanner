@@ -55,11 +55,14 @@ class Target:
         # Strip control characters that break http.client (common scanner footgun).
         cleaned = "".join(ch for ch in text if ord(ch) >= 32)
         parsed = urlparse(cleaned)
+        host = parsed.hostname
+        if not host:
+            raise ValueError(f"invalid target URL: {raw!r}")
         path = parsed.path.rstrip("/")
         return cls(
             url=urlunparse((parsed.scheme, parsed.netloc, path, "", "", "")).rstrip("/"),
             scheme=parsed.scheme,
-            host=parsed.hostname,
+            host=host,
             port=parsed.port,
             base_path=path,
         )
@@ -159,10 +162,16 @@ class ScanResult:
             "summary": {
                 "total": len(self.findings),
                 "by_severity": _count_by_severity(self.findings),
-                "max_severity": self.max_severity().value if self.max_severity() else None,
+                "max_severity": _max_severity_value(self.findings),
             },
             "findings": [f.to_dict() for f in self.sorted_findings()],
         }
+
+
+def _max_severity_value(findings: list[Finding]) -> str | None:
+    if not findings:
+        return None
+    return max(findings, key=lambda f: f.severity.rank).severity.value
 
 
 def _count_by_severity(findings: list[Finding]) -> dict[str, int]:
