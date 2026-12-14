@@ -1,0 +1,6 @@
+# CMScanner package ownership
+* @teal33t
+
+/src/cmscanner/ @teal33t
+/tests/ @teal33t
+/.github/ @teal33t
