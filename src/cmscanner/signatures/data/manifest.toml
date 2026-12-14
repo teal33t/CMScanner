@@ -35,3 +35,27 @@ key = "moodle.plugins"
 file = "moodle_plugins.jsonl"
 source = "curated"
 count = 30
+
+[[datasets]]
+key = "ghost.themes"
+file = "ghost_themes.jsonl"
+source = "curated"
+count = 17
+
+[[datasets]]
+key = "ghost.integrations"
+file = "ghost_integrations.jsonl"
+source = "curated"
+count = 19
+
+[[datasets]]
+key = "prestashop.modules"
+file = "prestashop_modules.jsonl"
+source = "curated"
+count = 49
+
+[[datasets]]
+key = "strapi.plugins"
+file = "strapi_plugins.jsonl"
+source = "curated"
+count = 44

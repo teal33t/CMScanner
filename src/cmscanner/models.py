@@ -27,6 +27,9 @@ class CMS(StrEnum):
     JOOMLA = "joomla"
     DRUPAL = "drupal"
     MOODLE = "moodle"
+    GHOST = "ghost"
+    PRESTASHOP = "prestashop"
+    STRAPI = "strapi"
     UNKNOWN = "unknown"
 
 

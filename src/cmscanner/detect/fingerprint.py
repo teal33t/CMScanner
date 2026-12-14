@@ -66,8 +66,22 @@ def detect_cms(client: HttpClient, target: Target, config: ScanConfig) -> Detect
     signals.extend(_probe_joomla(client, target))
     signals.extend(_probe_drupal(client, target))
     signals.extend(_probe_moodle(client, target))
+    signals.extend(_probe_ghost(client, target))
+    signals.extend(_probe_prestashop(client, target))
+    signals.extend(_probe_strapi(client, target))
 
-    scores: dict[CMS, int] = {cms: 0 for cms in (CMS.WORDPRESS, CMS.JOOMLA, CMS.DRUPAL, CMS.MOODLE)}
+    scores: dict[CMS, int] = {
+        cms: 0
+        for cms in (
+            CMS.WORDPRESS,
+            CMS.JOOMLA,
+            CMS.DRUPAL,
+            CMS.MOODLE,
+            CMS.GHOST,
+            CMS.PRESTASHOP,
+            CMS.STRAPI,
+        )
+    }
     versions: dict[CMS, str | None] = {cms: None for cms in scores}
     for sig in signals:
         scores[sig.cms] += sig.weight
@@ -112,12 +126,22 @@ def _probe_home(client: HttpClient, target: Target) -> list[Signal]:
         out.append(Signal(CMS.DRUPAL, 12, "Drupal markers in homepage", target.url))
     if "moodle" in body and ("/theme/" in body or "/lib/javascript/" in body):
         out.append(Signal(CMS.MOODLE, 10, "Moodle markers in homepage", target.url))
+    if "/content/themes/" in body or "ghost-sdk" in body or 'content="Ghost' in resp.text:
+        out.append(Signal(CMS.GHOST, 12, "Ghost markers in homepage", target.url))
+    if "prestashop" in body or ("/modules/" in body and "ps_" in body):
+        out.append(Signal(CMS.PRESTASHOP, 10, "PrestaShop markers in homepage", target.url))
+    if "/uploads/" in body and "strapi" in body.lower():
+        out.append(Signal(CMS.STRAPI, 12, "Strapi markers in homepage", target.url))
 
     powered = (headers.get("x-powered-by") or "").lower()
     if "wp engine" in powered or "wordpress" in powered:
         out.append(Signal(CMS.WORDPRESS, 6, "x-powered-by wordpress", powered))
     if "moodle" in powered:
         out.append(Signal(CMS.MOODLE, 8, "x-powered-by moodle", powered))
+    if "ghost" in powered:
+        out.append(Signal(CMS.GHOST, 10, "x-powered-by ghost", powered))
+    if "strapi" in powered or "x-strapi" in headers:
+        out.append(Signal(CMS.STRAPI, 10, "x-powered-by strapi", powered or "x-strapi"))
 
     generator = _meta_generator(resp.text)
     if generator:
@@ -137,6 +161,18 @@ def _probe_home(client: HttpClient, target: Target) -> list[Signal]:
         elif "moodle" in low:
             out.append(
                 Signal(CMS.MOODLE, 15, "generator meta", generator, _extract_version(generator))
+            )
+        elif "ghost" in low:
+            out.append(
+                Signal(CMS.GHOST, 15, "generator meta", generator, _extract_version(generator))
+            )
+        elif "prestashop" in low:
+            out.append(
+                Signal(CMS.PRESTASHOP, 15, "generator meta", generator, _extract_version(generator))
+            )
+        elif "strapi" in low:
+            out.append(
+                Signal(CMS.STRAPI, 15, "generator meta", generator, _extract_version(generator))
             )
     return out
 
@@ -214,6 +250,65 @@ def _probe_moodle(client: HttpClient, target: Target) -> list[Signal]:
             body = resp.text.lower()
             if "moodle" in body or path != "/login/index.php":
                 out.append(Signal(CMS.MOODLE, weight, label, resp.final_url))
+    return out
+
+
+def _probe_ghost(client: HttpClient, target: Target) -> list[Signal]:
+    out: list[Signal] = []
+    for path, weight, label in [
+        ("/ghost/", 12, "Ghost admin"),
+        ("/ghost/api/admin/site/", 12, "Ghost admin API"),
+        ("/content/themes/casper/", 10, "Ghost casper theme"),
+        ("/members/", 8, "Ghost members"),
+    ]:
+        try:
+            resp = client.get(target.join(path))
+        except Exception:
+            continue
+        if resp.status_code == 200:
+            out.append(Signal(CMS.GHOST, weight, label, resp.final_url))
+    return out
+
+
+def _probe_prestashop(client: HttpClient, target: Target) -> list[Signal]:
+    out: list[Signal] = []
+    for path, weight, label in [
+        ("/install/version", 14, "PrestaShop version file"),
+        ("/modules/", 8, "PrestaShop modules dir"),
+        ("/admin-dev/", 8, "PrestaShop admin-dev"),
+        ("/themes/classic/", 10, "PrestaShop classic theme"),
+    ]:
+        try:
+            resp = client.get(target.join(path))
+        except Exception:
+            continue
+        if resp.status_code == 200:
+            version = None
+            if path == "/install/version":
+                version = _extract_version(resp.text[:80])
+            elif "version" in resp.text[:200]:
+                version = _extract_version(resp.text[:200])
+            out.append(Signal(CMS.PRESTASHOP, weight, label, resp.final_url, version))
+    return out
+
+
+def _probe_strapi(client: HttpClient, target: Target) -> list[Signal]:
+    out: list[Signal] = []
+    for path, weight, label in [
+        ("/admin/init", 12, "Strapi admin init"),
+        ("/_health", 10, "Strapi health"),
+        ("/content-type-builder/content-types", 12, "Strapi CTB"),
+        ("/api", 8, "Strapi API root"),
+    ]:
+        try:
+            resp = client.get(target.join(path))
+        except Exception:
+            continue
+        if resp.status_code == 200:
+            body = resp.text[:500].lower()
+            if path == "/api" and "strapi" not in body and "data" not in body:
+                continue
+            out.append(Signal(CMS.STRAPI, weight, label, resp.final_url))
     return out
 
 

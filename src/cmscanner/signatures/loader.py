@@ -15,6 +15,10 @@ _FILES: dict[tuple[CMS, str], str] = {
     (CMS.JOOMLA, "extensions"): "joo_extensions.jsonl",
     (CMS.DRUPAL, "projects"): "dru_projects.jsonl",
     (CMS.MOODLE, "plugins"): "moodle_plugins.jsonl",
+    (CMS.GHOST, "themes"): "ghost_themes.jsonl",
+    (CMS.GHOST, "integrations"): "ghost_integrations.jsonl",
+    (CMS.PRESTASHOP, "modules"): "prestashop_modules.jsonl",
+    (CMS.STRAPI, "plugins"): "strapi_plugins.jsonl",
 }
 
 

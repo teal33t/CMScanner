@@ -2,6 +2,17 @@
 
 All notable changes to CMScanner are documented here.
 
+## [2.1.0] — 2026-12-14
+
+### Added
+
+- **Ghost** scanner: version hints, admin/API exposure, `.ghost.json`, theme + integration inventory
+- **PrestaShop** scanner: version file, installer/config exposure, module inventory
+- **Strapi** scanner: admin/API health, Swagger/CTB exposure, plugin hints
+- Scored detection signals for Ghost, PrestaShop, and Strapi
+- Curated signature sets: ghost themes/integrations, prestashop modules, strapi plugins
+- CLI `--cms` aliases: `ghost`, `g`, `prestashop`, `ps`, `strapi`, `s`
+
 ## [2.0.0] — 2026-12-14
 
 ### Added

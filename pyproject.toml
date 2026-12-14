@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cmscanner"
-version = "2.0.0"
+version = "2.1.0"
 description = "CMScanner — modern CMS security scanner for authorized testing (WordPress, Joomla, Drupal, Moodle)"
 readme = "README.md"
 license = { file = "LICENSE" }

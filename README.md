@@ -1,6 +1,6 @@
 # CMScanner
 
-Modern CMS security scanner for **authorized** testing. Fingerprints and assesses WordPress, Joomla, Drupal, and Moodle installations with a typed, testable Python pipeline.
+Modern CMS security scanner for **authorized** testing. Fingerprints and assesses WordPress, Joomla, Drupal, Moodle, Ghost, PrestaShop, and Strapi installations with a typed, testable Python pipeline.
 
 ```
 cmscanner scan https://target.example --format json -o report.json
@@ -11,7 +11,7 @@ cmscanner scan https://target.example --format json -o report.json
 ## Features
 
 - **Scored CMS detection** — multi-signal fingerprinting (not single-path guessing)
-- **WordPress / Joomla / Drupal / Moodle** scanners
+- **WordPress / Joomla / Drupal / Moodle / Ghost / PrestaShop / Strapi** scanners
 - **Inventory** — themes, plugins/modules, version hints
 - **Exposure checks** — backup files, `.git`, `.env`, config leaks, REST user enum
 - **Header / TLS hygiene** — CSP, HSTS, frame options, banner disclosure

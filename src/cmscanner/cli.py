@@ -26,13 +26,19 @@ _CMS_MAP = {
     "d": CMS.DRUPAL,
     "moodle": CMS.MOODLE,
     "m": CMS.MOODLE,
+    "ghost": CMS.GHOST,
+    "g": CMS.GHOST,
+    "prestashop": CMS.PRESTASHOP,
+    "ps": CMS.PRESTASHOP,
+    "strapi": CMS.STRAPI,
+    "s": CMS.STRAPI,
 }
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cmscanner",
-        description="CMScanner — modern CMS security scanner (WordPress, Joomla, Drupal, Moodle)",
+        description="CMScanner — modern CMS security scanner (WordPress, Joomla, Drupal, Moodle, Ghost, PrestaShop, Strapi)",
         epilog=(
             "Examples:\n"
             "  cmscanner scan https://example.com\n"
