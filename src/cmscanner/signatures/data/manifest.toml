@@ -1,0 +1,37 @@
+# CMScanner signature manifest
+# generated_at is informational; bump when data files change.
+
+format = 1
+generated_at = "2026-12-14"
+product = "cmscanner"
+product_version = "2.0.0"
+
+[[datasets]]
+key = "wordpress.plugins"
+file = "wp_plugins.jsonl"
+source = "curated"
+count = 80
+
+[[datasets]]
+key = "wordpress.themes"
+file = "wp_themes.jsonl"
+source = "curated"
+count = 25
+
+[[datasets]]
+key = "joomla.extensions"
+file = "joo_extensions.jsonl"
+source = "curated"
+count = 40
+
+[[datasets]]
+key = "drupal.projects"
+file = "dru_projects.jsonl"
+source = "curated"
+count = 40
+
+[[datasets]]
+key = "moodle.plugins"
+file = "moodle_plugins.jsonl"
+source = "curated"
+count = 30
